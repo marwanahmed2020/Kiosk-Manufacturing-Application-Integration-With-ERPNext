@@ -1,0 +1,97 @@
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Segoe UI, Helvetica, Arial, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#ffffff",
+    "primaryBorderColor": "#334155",
+    "lineColor": "#475569",
+    "tertiaryColor": "#f8fafc"
+  },
+  "flowchart": { "curve": "basis", "nodeSpacing": 40, "rankSpacing": 60 }
+}}%%
+flowchart TD
+
+    subgraph L1["① USER LAYER"]
+        direction LR
+        EMP["Employee<br/>(Kiosk Terminal)"]
+    end
+
+    subgraph L2["② KIOSK APPLICATION LAYER — FastAPI"]
+        direction TB
+        LOGIN["Login"]
+        CHECKIN["Attendance<br/>Check-in / Check-out"]
+        DASH["Manufacturing<br/>Dashboard"]
+        WO["Work Order &<br/>Job Card Details"]
+        START["Job Card<br/>Start"]
+        TIMER["Running Timer"]
+        FINISH["Job Card<br/>Finish"]
+
+        LOGIN --> CHECKIN --> DASH --> WO --> START --> TIMER --> FINISH
+    end
+
+    subgraph L3["③ OFFLINE CACHE LAYER — Machine-Local JSON (Kiosk Continuity Source)"]
+        direction LR
+        EC["employee_cache.json"]
+        LKS["last_known_state.json"]
+        MC["manufacturing_cache.json"]
+        MLKS["manufacturing_last_known_state.json"]
+        PMA["pending_manufacturing_actions.json"]
+    end
+
+    subgraph L4["④ ERPNEXT INTEGRATION LAYER — Remote Source of Truth"]
+        direction TB
+        GATE{"ERPNext<br/>reachable?"}
+        ERP[("ERPNext<br/>Backend")]
+    end
+
+    subgraph L5["⑤ LOCAL CONTINUITY / REPLAY LAYER"]
+        direction TB
+        QUEUE["Pending Action<br/>Queue"]
+        REPLAY["Replay Engine"]
+    end
+
+    EMP --> LOGIN
+
+    LOGIN -.->|"reads / writes"| EC
+    CHECKIN -.->|"reads / writes"| LKS
+    DASH -.->|"reads / writes"| MC
+    START -.->|"reads / writes"| MLKS
+    TIMER -.->|"reads / writes"| MLKS
+
+    LOGIN --> GATE
+    CHECKIN --> GATE
+    DASH --> GATE
+    START --> GATE
+    FINISH --> GATE
+
+    GATE -->|"online → live request"| ERP
+    GATE -.->|"offline → fall back to cache"| EC
+    GATE -.->|"offline → fall back to cache"| MC
+    GATE -.->|"offline → fall back to cache"| MLKS
+
+    START -.->|"offline: enqueue START"| QUEUE
+    FINISH -.->|"offline: enqueue FINISH"| QUEUE
+    QUEUE --> PMA
+    PMA --> REPLAY
+    REPLAY -->|"ERPNext back online"| ERP
+    REPLAY -.->|"clears synced entries"| PMA
+
+    classDef userLayer fill:#eef2ff,stroke:#4338ca,stroke-width:1.5px,color:#1e1b4b,font-weight:600
+    classDef kioskLayer fill:#ecfeff,stroke:#0e7490,stroke-width:1.5px,color:#164e63
+    classDef cacheLayer fill:#fff7ed,stroke:#c2410c,stroke-width:1.5px,color:#7c2d12
+    classDef erpLayer fill:#f0fdf4,stroke:#15803d,stroke-width:1.5px,color:#14532d,font-weight:600
+    classDef replayLayer fill:#fdf2f8,stroke:#be185d,stroke-width:1.5px,color:#831843
+    classDef subgraphTitle fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
+
+    class EMP userLayer
+    class LOGIN,CHECKIN,DASH,WO,START,TIMER,FINISH kioskLayer
+    class EC,LKS,MC,MLKS,PMA cacheLayer
+    class GATE,ERP erpLayer
+    class QUEUE,REPLAY replayLayer
+
+    style L1 fill:#f8fafc,stroke:#4338ca,stroke-width:2px
+    style L2 fill:#f8fafc,stroke:#0e7490,stroke-width:2px
+    style L3 fill:#f8fafc,stroke:#c2410c,stroke-width:2px
+    style L4 fill:#f8fafc,stroke:#15803d,stroke-width:2px
+    style L5 fill:#f8fafc,stroke:#be185d,stroke-width:2px

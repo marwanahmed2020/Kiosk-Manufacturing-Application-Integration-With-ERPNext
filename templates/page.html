@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manufacturing Workspace</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-soft: #f9fbff;
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --text: #152033;
+      --muted: #60708a;
+      --line: #dbe4f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(180deg, #f7fafd 0%, #eef3f9 100%);
+      color: var(--text);
+    }
+
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 22px rgba(20, 32, 51, 0.06);
+    }
+
+    .nav-left, .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left a {
+      text-decoration: none;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 700;
+    }
+
+    .nav-left a.active, .nav-left a:hover {
+      background: #eff5ff;
+      border-color: #d2e2ff;
+      color: var(--accent-strong);
+    }
+
+    .kiosk-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #eff5ff;
+      border: 1px solid #d2e2ff;
+      color: var(--accent-strong);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .logout-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-height: 38px;
+      cursor: pointer;
+      background: #dc2626;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      line-height: 1;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+    }
+
+    .logout-btn:hover {
+      background: #b91c1c;
+    }
+
+    .card {
+      padding: 20px;
+      border-radius: 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 28px rgba(20, 32, 51, 0.06);
+    }
+
+    .title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .muted {
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .result {
+      padding: 12px 14px;
+      border-left: 4px solid var(--accent);
+      background: #eff5ff;
+      border-radius: 12px;
+      color: #1b3d7a;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 3px 10px rgba(20, 32, 51, 0.04);
+    }
+
+    .section-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      margin-bottom: 10px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #f4f7fc;
+    }
+
+    .section-toggle {
+      min-width: 160px;
+      min-height: 40px;
+      padding: 10px 14px;
+      background: transparent;
+      color: var(--accent-strong);
+      border: none;
+      box-shadow: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .section-toggle.is-active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 6px 14px rgba(37,99,235,0.18);
+    }
+
+    .section-panel {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .section-panel.is-visible {
+      display: block;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: 700;
+      color: #243247;
+    }
+
+    input[type="text"], input[type="number"], input[type="date"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    input:focus { border-color: rgba(37, 99, 235, 0.9); box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
+
+    form.inline-form { display: inline-block; margin: 0 6px 6px 0; }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #ffffff;
+      font-weight: 800;
+      min-height: 42px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 8px 18px rgba(37,99,235,0.18);
+    }
+
+    button.secondary { background: #5b6577; color: #ffffff; }
+    button.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+
+    .action-cell {
+      text-align: center;
+      min-width: 280px;
+    }
+
+    .action-cell .inline-form {
+      display: inline-flex;
+      margin: 4px;
+      vertical-align: middle;
+    }
+
+    .action-cell button {
+      min-width: 168px;
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      border-radius: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #ffffff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0;
+      overflow: hidden;
+      font-size: 0.96rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: #243247;
+      background: #edf4ff;
+      font-size: 0.81rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 800;
+    }
+
+    td {
+      font-size: 0.96rem;
+      color: #1f2a3d;
+      font-weight: 600;
+    }
+
+    thead th:last-child,
+    .action-cell {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="nav-left">
+        <a href="/employee/dashboard?employee_id={{ employee_id or '' }}&employee_name={{ employee_name or '' }}">Dashboard</a>
+        <a href="/employee/manufacturing?employee_id={{ employee_id or '' }}" class="active">Manufacturing</a>
+        <a href="/employee/checkin?employee_id={{ employee_id or '' }}">Attendance</a>
+      </div>
+      <div class="nav-right">
+        <div class="kiosk-pill">Kiosk ID: {{ kiosk_id or 'KIOSK-001' }}</div>
+        <form method="post" action="/logout">
+          <button type="submit" class="logout-btn">Log Out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title">Manufacturing Workspace</div>
+      <div class="muted">Your assigned job cards and work orders are shown automatically for the signed-in operator.</div>
+
+        {% if result %}
+          <div class="result" style="margin-top:16px;">
+            <strong>{{ result }}</strong>
+          </div>
+        {% endif %}
+
+        {% if job_cards %}
+          <div class="section-toolbar">
+            <button class="section-toggle is-active" type="button" data-target="job-cards-panel">Job Cards</button>
+            <button class="section-toggle" type="button" data-target="work-orders-panel">Work Orders</button>
+          </div>
+
+          <div id="job-cards-panel" class="section-panel is-visible panel">
+            <div class="title" style="font-size:1.15rem; margin-bottom:0;">Assigned Job Cards</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Work Order</th>
+                    <th>Operation</th>
+                    <th>Status</th>
+                    <th>Assigned Employee</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="job-card-table-body">
+                  {% for job_card in job_cards %}
+                    <tr>
+                      <td>{{ job_card.name }}</td>
+                      <td>{{ job_card.work_order or "" }}</td>
+                      <td>{{ job_card.operation or "" }}</td>
+                      <td>{{ job_card.status or "" }}</td>
+                      <td>{{ job_card.custom_assigned_employee or "" }}</td>
+                      <td class="action-cell">
+                        {% if job_card.custom_assigned_employee %}
+                          <form method="post" action="/jobCard/start" class="inline-form">
+                            <input type="hidden" name="job_card_name" value="{{ job_card.name }}" />
+                            <input type="hidden" name="employee_id" value="{{ job_card.custom_assigned_employee }}" />
+                            <button type="submit">Start Job</button>
+                          </form>
+                        {% else %}
+                          -
+                        {% endif %}
+
+                        {% if job_card.work_order %}
+                          <form method="post" action="/workOrder" class="inline-form">
+                            <input type="hidden" name="work_order_name" value="{{ job_card.work_order }}" />
+                            <input type="hidden" name="employee_id" value="{{ job_card.custom_assigned_employee }}" />
+                            <button type="submit" class="ghost">Work Order</button>
+                          </form>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            <script>
+              (function () {
+                const sectionButtons = document.querySelectorAll('.section-toggle');
+                const sectionPanels = document.querySelectorAll('.section-panel');
+                const setVisibleSection = (targetId) => {
+                  sectionButtons.forEach((button) => {
+                    const active = button.dataset.target === targetId;
+                    button.classList.toggle('is-active', active);
+                    button.setAttribute('aria-pressed', String(active));
+                  });
+                  sectionPanels.forEach((panel) => {
+                    panel.classList.toggle('is-visible', panel.id === targetId);
+                  });
+                };
+                sectionButtons.forEach((button) => {
+                  button.addEventListener('click', () => setVisibleSection(button.dataset.target));
+                });
+
+                const employeeId = "{{ employee_id|e }}";
+                const tableBody = document.querySelector('#job-card-table-body');
+                if (!employeeId || !tableBody) {
+                  return;
+                }
+
+                const safe = (value) => {
+                  const text = value == null ? '' : String(value);
+                  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                };
+
+                function renderJobCards(jobCards) {
+                  if (!Array.isArray(jobCards)) {
+                    return;
+                  }
+
+                  tableBody.innerHTML = jobCards
+                    .map((jobCard) => {
+                      const workOrder = safe(jobCard.work_order);
+                      const op = safe(jobCard.operation);
+                      const status = safe(jobCard.status);
+                      const assigned = safe(jobCard.custom_assigned_employee);
+                      const name = safe(jobCard.name);
+
+                      return `
+                        <tr>
+                          <td>${name}</td>
+                          <td>${workOrder}</td>
+                          <td>${op}</td>
+                          <td>${status}</td>
+                          <td>${assigned}</td>
+                          <td class="action-cell">
+                            ${assigned ? `
+                              <form method="post" action="/jobCard/start" class="inline-form">
+                                <input type="hidden" name="job_card_name" value="${name}" />
+                                <input type="hidden" name="employee_id" value="${assigned}" />
+                                <button type="submit">Start Job</button>
+                              </form>
+                              ${workOrder ? `
+                                <form method="post" action="/workOrder" class="inline-form">
+                                  <input type="hidden" name="work_order_name" value="${workOrder}" />
+                                  <input type="hidden" name="employee_id" value="${assigned}" />
+                                  <button type="submit" class="ghost">Work Order</button>
+                                </form>
+                              ` : ''}
+                            ` : '-'}
+                          </td>
+                        </tr>
+                      `;
+                    })
+                    .join('');
+                }
+
+                async function refreshJobCards() {
+                  try {
+                    const response = await fetch(`/api/job_cards?employee_id=${encodeURIComponent(employeeId)}`);
+                    if (!response.ok) {
+                      return;
+                    }
+                    const payload = await response.json();
+                    renderJobCards(payload.job_cards || []);
+                  } catch (err) {
+                    console.warn('Job card auto-refresh failed', err);
+                  }
+                }
+
+                refreshJobCards();
+              })();
+            </script>
+          </div>
+        {% endif %}
+
+        {% if work_orders %}
+          <div id="work-orders-panel" class="section-panel panel">
+            <div class="title" style="font-size:1.15rem; margin-bottom:0;">All Work Orders</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Work Order</th>
+                    <th>Status</th>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="work-order-table-body">
+                  {% for work_order_row in work_orders %}
+                    <tr>
+                      <td>{{ work_order_row.name or "" }}</td>
+                      <td>{{ work_order_row.status or "" }}</td>
+                      <td>{{ work_order_row.production_item or "" }}</td>
+                      <td>{{ work_order_row.qty or "" }}</td>
+                      <td class="action-cell">
+                        <form method="post" action="/workOrder" class="inline-form">
+                          <input type="hidden" name="work_order_name" value="{{ work_order_row.name }}" />
+                          <input type="hidden" name="employee_id" value="{{ employee_id }}" />
+                          <button type="submit">View</button>
+                        </form>
+                        <form method="post" action="/workOrder/start" class="inline-form">
+                          <input type="hidden" name="work_order_name" value="{{ work_order_row.name }}" />
+                          <input type="hidden" name="employee_id" value="{{ employee_id }}" />
+                          <button type="submit" class="secondary">Start Work Order</button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            <script>
+              (function () {
+                const sectionButtons = document.querySelectorAll('.section-toggle');
+                const sectionPanels = document.querySelectorAll('.section-panel');
+                const setVisibleSection = (targetId) => {
+                  sectionButtons.forEach((button) => {
+                    const active = button.dataset.target === targetId;
+                    button.classList.toggle('is-active', active);
+                    button.setAttribute('aria-pressed', String(active));
+                  });
+                  sectionPanels.forEach((panel) => {
+                    panel.classList.toggle('is-visible', panel.id === targetId);
+                  });
+                };
+                sectionButtons.forEach((button) => {
+                  button.addEventListener('click', () => setVisibleSection(button.dataset.target));
+                });
+
+                const employeeId = "{{ employee_id|e }}";
+                const tableBody = document.querySelector('#work-order-table-body');
+                if (!employeeId || !tableBody) {
+                  return;
+                }
+
+                const safe = (value) => {
+                  const text = value == null ? '' : String(value);
+                  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                };
+
+                function renderWorkOrders(workOrders) {
+                  if (!Array.isArray(workOrders)) {
+                    return;
+                  }
+
+                  tableBody.innerHTML = workOrders
+                    .map((workOrder) => {
+                      const name = safe(workOrder.name);
+                      const status = safe(workOrder.status);
+                      const item = safe(workOrder.production_item);
+                      const qty = safe(workOrder.qty);
+
+                      return `
+                        <tr>
+                          <td>${name}</td>
+                          <td>${status}</td>
+                          <td>${item}</td>
+                          <td>${qty}</td>
+                          <td class="action-cell">
+                            <form method="post" action="/workOrder" class="inline-form">
+                              <input type="hidden" name="work_order_name" value="${name}" />
+                              <input type="hidden" name="employee_id" value="${employeeId}" />
+                              <button type="submit">View</button>
+                            </form>
+                            <form method="post" action="/workOrder/start" class="inline-form">
+                              <input type="hidden" name="work_order_name" value="${name}" />
+                              <input type="hidden" name="employee_id" value="${employeeId}" />
+                              <button type="submit" class="secondary">Start Work Order</button>
+                            </form>
+                          </td>
+                        </tr>
+                      `;
+                    })
+                    .join('');
+                }
+
+                async function refreshWorkOrders() {
+                  try {
+                    const response = await fetch('/api/work_orders');
+                    if (!response.ok) {
+                      return;
+                    }
+                    const payload = await response.json();
+                    renderWorkOrders(payload.work_orders || []);
+                  } catch (err) {
+                    console.warn('Work order auto-refresh failed', err);
+                  }
+                }
+
+                refreshWorkOrders();
+              })();
+            </script>
+          </div>
+        {% endif %}
+
+        {% if work_order %}
+          <div class="panel" style="margin-top:18px;">
+            <div class="title" style="font-size:1.15rem; margin-bottom:0;">Work Order Details</div>
+            <table>
+              <tbody>
+                <tr><th>Name</th><td>{{ work_order.name or "" }}</td></tr>
+                <tr><th>Item to Manufacture</th><td>{{ work_order.production_item or "" }}</td></tr>
+                <tr><th>Qty to Manufacture</th><td>{{ work_order.qty or "" }}</td></tr>
+                <tr><th>Status</th><td>{{ work_order.status or "" }}</td></tr>
+                <tr><th>Workstation</th><td>{{ work_order.workstation or "" }}</td></tr>
+                <tr><th>Assigned Employee</th><td>{{ work_order.custom_assigned_employee or "" }}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+
+        {% if work_order_items %}
+          <div class="panel" style="margin-top:18px;">
+            <div class="title" style="font-size:1.15rem; margin-bottom:0;">Required Items</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Item Code</th>
+                  <th>Source Warehouse</th>
+                  <th>Required Qty</th>
+                  <th>Transferred Qty</th>
+                  <th>Operation</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in work_order_items %}
+                  <tr>
+                    <td>{{ item.item_code or "" }}</td>
+                    <td>{{ item.source_warehouse or "" }}</td>
+                    <td>{{ item.required_qty or "" }}</td>
+                    <td>{{ item.transferred_qty or "" }}</td>
+                    <td>{{ item.operation or "" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+
+        {% if work_order_job_cards %}
+          <div class="panel" style="margin-top:18px;">
+            <div class="title" style="font-size:1.15rem; margin-bottom:0;">Job Cards in This Work Order</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Job Card</th>
+                  <th>Operation</th>
+                  <th>Status</th>
+                  <th>Assigned Employee</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for job_card in work_order_job_cards %}
+                  <tr>
+                    <td>{{ job_card.name }}</td>
+                    <td>{{ job_card.operation or "" }}</td>
+                    <td>{{ job_card.status or "" }}</td>
+                    <td>{{ job_card.custom_assigned_employee or "" }}</td>
+                    <td class="action-cell">
+                      {% if job_card.custom_assigned_employee %}
+                        <form method="post" action="/jobCard/start" class="inline-form">
+                          <input type="hidden" name="job_card_name" value="{{ job_card.name }}" />
+                          <input type="hidden" name="employee_id" value="{{ job_card.custom_assigned_employee }}" />
+                          <button type="submit">Start Job</button>
+                        </form>
+
+                        <form method="get" action="/jobCard/running" class="inline-form">
+                          <input type="hidden" name="job_card_name" value="{{ job_card.name }}" />
+                          <input type="hidden" name="employee_id" value="{{ job_card.custom_assigned_employee }}" />
+                          <button type="submit" class="secondary">Open Stopwatch</button>
+                        </form>
+                      {% else %}
+                        -
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+</body>
+</html>

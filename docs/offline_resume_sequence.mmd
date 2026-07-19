@@ -1,0 +1,68 @@
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Segoe UI, Helvetica, Arial, sans-serif",
+    "fontSize": "15px",
+    "actorBkg": "#eef2ff",
+    "actorBorder": "#4338ca",
+    "actorTextColor": "#1e1b4b",
+    "signalColor": "#334155",
+    "signalTextColor": "#0f172a",
+    "labelBoxBkgColor": "#fdf2f8",
+    "labelBoxBorderColor": "#be185d",
+    "labelTextColor": "#831843",
+    "loopTextColor": "#0f172a",
+    "noteBkgColor": "#fff7ed",
+    "noteBorderColor": "#c2410c"
+  }
+}}%%
+sequenceDiagram
+    autonumber
+    participant E as Employee
+    participant K as Kiosk App (FastAPI)
+    participant C as Local Cache (JSON)
+    participant Q as Pending Action Queue
+    participant X as ERPNext (Remote Source of Truth)
+
+    E->>K: Start Job Card
+    K->>X: POST /job-card/start
+
+    alt ERPNext reachable
+        X-->>K: 200 OK — job card started
+        K->>C: Write manufacturing_last_known_state.json
+    else ERPNext unreachable
+        X--xK: Timeout / connection error
+        K->>C: Write manufacturing_last_known_state.json (local truth)
+        K->>Q: Enqueue START → pending_manufacturing_actions.json
+        K-->>E: Job continues locally (offline mode)
+    end
+
+    Note over K,C: Running timer is restored from<br/>manufacturing_last_known_state.json<br/>on page reload or app restart
+
+    E->>K: Finish Job Card
+    K->>X: POST /job-card/finish
+
+    alt ERPNext reachable
+        X-->>K: 200 OK — job card finished
+        K->>C: Clear manufacturing_last_known_state.json
+    else ERPNext unreachable
+        X--xK: Timeout / connection error
+        K->>Q: Enqueue FINISH → pending_manufacturing_actions.json
+        K-->>E: Finish recorded locally, pending sync
+    end
+
+    loop Background connectivity check
+        K->>X: Health ping
+        alt ERPNext back online
+            X-->>K: 200 OK
+            K->>Q: Read pending_manufacturing_actions.json
+            loop For each queued action
+                K->>X: Replay action (START / FINISH)
+                X-->>K: 200 OK — accepted
+                K->>Q: Remove entry from queue
+            end
+            Note over Q,X: Queue drained — local and<br/>remote state reconciled
+        else Still offline
+            X--xK: No response — keep queue intact
+        end
+    end

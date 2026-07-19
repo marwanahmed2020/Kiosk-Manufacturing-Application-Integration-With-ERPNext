@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Job Completed</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-soft: #f9fbff;
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --text: #152033;
+      --muted: #60708a;
+      --line: #dbe4f0;
+      --success: #0f766e;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(180deg, #f7fafd 0%, #eef3f9 100%);
+      color: var(--text);
+    }
+
+    .shell {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 22px rgba(20, 32, 51, 0.06);
+    }
+
+    .nav-left, .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left a {
+      text-decoration: none;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 700;
+    }
+
+    .nav-left a:hover, .nav-left a.active {
+      background: #eff5ff;
+      border-color: #d2e2ff;
+      color: var(--accent-strong);
+    }
+
+    .kiosk-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #eff5ff;
+      border: 1px solid #d2e2ff;
+      color: var(--accent-strong);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .logout-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      background: #dc2626;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(20, 32, 51, 0.06);
+    }
+
+    .title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--success);
+    }
+
+    .row {
+      margin-top: 8px;
+      color: var(--muted);
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #ffffff;
+      font-weight: 900;
+      min-height: 54px;
+      font-size: 1rem;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.20);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="nav-left">
+        <a href="/employee/dashboard?employee_id={{ employee_id or '' }}&employee_name={{ employee_name or '' }}">Dashboard</a>
+        <a href="/employee/manufacturing?employee_id={{ employee_id or '' }}">Manufacturing</a>
+        <a href="/employee/checkin?employee_id={{ employee_id or '' }}">Attendance</a>
+      </div>
+      <div class="nav-right">
+        <div class="kiosk-pill">Kiosk ID: {{ kiosk_id or 'KIOSK-001' }}</div>
+        <form method="post" action="/logout">
+          <button type="submit" class="logout-btn">Log Out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title">Job Completed Successfully</div>
+      <div class="row"><strong>Job Card:</strong> {{ job_card_name or "" }}</div>
+      <div class="row"><strong>Employee:</strong> {{ employee_id or "" }}</div>
+      <div class="row"><strong>Completed Qty:</strong> {{ completed_qty or "" }}</div>
+      <div class="row"><strong>Pending Qty:</strong> {{ pending_qty or "" }}</div>
+      <div class="row"><strong>Process Loss Qty:</strong> {{ process_loss_qty or "" }}</div>
+      <div class="row"><strong>Finished At:</strong> {{ end_time or "" }}</div>
+      {% if remarks %}
+        <div class="row"><strong>Remarks:</strong> {{ remarks }}</div>
+      {% endif %}
+
+      <div class="actions">
+        <form method="get" action="/employee/dashboard">
+          <input type="hidden" name="employee_id" value="{{ employee_id or '' }}" />
+          <button type="submit">Back to Welcome</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

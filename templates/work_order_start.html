@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Start Work Order - Manufacturing Checklist</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-soft: #f9fbff;
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --text: #152033;
+      --muted: #60708a;
+      --line: #dbe4f0;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(180deg, #f7fafd 0%, #eef3f9 100%);
+      color: var(--text);
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 22px rgba(20, 32, 51, 0.06);
+    }
+
+    .nav-left, .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left a {
+      text-decoration: none;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 700;
+    }
+
+    .nav-left a.active, .nav-left a:hover {
+      background: #eff5ff;
+      border-color: #d2e2ff;
+      color: var(--accent-strong);
+    }
+
+    .kiosk-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #eff5ff;
+      border: 1px solid #d2e2ff;
+      color: var(--accent-strong);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .logout-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      background: #dc2626;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 28px rgba(20, 32, 51, 0.06);
+    }
+
+    .title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .summary-item {
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .summary-item strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #243247;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+      align-items: stretch;
+    }
+
+    form.inline-form {
+      margin: 0;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #ffffff;
+      font-weight: 900;
+      min-height: 54px;
+      width: 100%;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.20);
+    }
+
+    button.secondary {
+      background: linear-gradient(135deg, #64748b, #475569);
+      color: #ffffff;
+    }
+
+    .panel-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: #243247;
+      background: #f8fbff;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="nav-left">
+        <a href="/employee/dashboard?employee_id={{ employee_id or '' }}&employee_name={{ employee_name or '' }}">Dashboard</a>
+        <a href="/employee/manufacturing?employee_id={{ employee_id or '' }}" class="active">Manufacturing</a>
+        <a href="/employee/checkin?employee_id={{ employee_id or '' }}">Attendance</a>
+      </div>
+      <div class="nav-right">
+        <div class="kiosk-pill">Kiosk ID: {{ kiosk_id or 'KIOSK-001' }}</div>
+        <form method="post" action="/logout">
+          <button type="submit" class="logout-btn">Log Out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title">Start Your Manufacturing Job</div>
+      <div class="muted">Use the checklist below to launch the assigned work order job card from the kiosk.</div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <strong>Employee</strong>
+          <div>{{ employee_id }}</div>
+        </div>
+        <div class="summary-item">
+          <strong>Work Order</strong>
+          <div>{{ work_order.name or work_order_name }}</div>
+        </div>
+        <div class="summary-item">
+          <strong>Status</strong>
+          <div>{{ work_order.status or "" }}</div>
+        </div>
+        <div class="summary-item">
+          <strong>Item</strong>
+          <div>{{ work_order.production_item or "" }}</div>
+        </div>
+        <div class="summary-item">
+          <strong>Quantity</strong>
+          <div>{{ work_order.qty or "" }}</div>
+        </div>
+        <div class="summary-item">
+          <strong>Job Card</strong>
+          <div>{{ target_job.name }}</div>
+        </div>
+        <div class="summary-item">
+          <strong>Operation</strong>
+          <div>{{ target_job.operation or "" }}</div>
+        </div>
+        <div class="summary-item">
+          <strong>Target Quantity</strong>
+          <div>{{ target_job.for_quantity or "" }}</div>
+        </div>
+        <div class="summary-item">
+          <strong>Current Job Status</strong>
+          <div>{{ target_job.status or "" }}</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <form method="post" action="/workOrder/launch" class="inline-form">
+          <input type="hidden" name="work_order_name" value="{{ work_order_name }}" />
+          <input type="hidden" name="job_card_name" value="{{ target_job.name }}" />
+          <input type="hidden" name="employee_id" value="{{ employee_id }}" />
+          <button type="submit">Start</button>
+        </form>
+
+        <form method="post" action="/workOrder" class="inline-form">
+          <input type="hidden" name="work_order_name" value="{{ work_order_name }}" />
+          <input type="hidden" name="employee_id" value="{{ employee_id }}" />
+          <button type="submit" class="secondary">Back to Work Order</button>
+        </form>
+      </div>
+    </div>
+
+    {% if work_order_items %}
+      <div class="card">
+        <div class="panel-title">Required Items</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item Code</th>
+                <th>Source Warehouse</th>
+                <th>Required Qty</th>
+                <th>Transferred Qty</th>
+                <th>Operation</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in work_order_items %}
+                <tr>
+                  <td>{{ item.item_code or "" }}</td>
+                  <td>{{ item.source_warehouse or "" }}</td>
+                  <td>{{ item.required_qty or "" }}</td>
+                  <td>{{ item.transferred_qty or "" }}</td>
+                  <td>{{ item.operation or "" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

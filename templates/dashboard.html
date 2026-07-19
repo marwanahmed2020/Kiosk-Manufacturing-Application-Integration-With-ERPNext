@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Employee Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-soft: #f9fbff;
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --text: #152033;
+      --muted: #60708a;
+      --line: #dbe4f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(180deg, #f7fafd 0%, #eef3f9 100%);
+      color: var(--text);
+    }
+
+    .shell {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 22px rgba(20, 32, 51, 0.06);
+    }
+
+    .nav-left, .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left a {
+      text-decoration: none;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 700;
+    }
+
+    .nav-left a.active, .nav-left a:hover {
+      background: #eff5ff;
+      border-color: #d2e2ff;
+      color: var(--accent-strong);
+    }
+
+    .badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #eff5ff;
+      border: 1px solid #d2e2ff;
+      color: var(--accent-strong);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .logout-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      background: #dc2626;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+    }
+
+    .logout-btn:hover {
+      background: #b91c1c;
+    }
+
+    .card {
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 28px rgba(20, 32, 51, 0.06);
+    }
+
+    .title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .action-card {
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .action-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .action-card p {
+      color: var(--muted);
+      min-height: 56px;
+      margin: 0 0 14px;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #ffffff;
+    }
+
+    .secondary {
+      background: #5b6577;
+    }
+
+    .result {
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      background: #eff5ff;
+      color: #1b3d7a;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="nav-left">
+        <a href="/employee/dashboard?employee_id={{ employee_id or '' }}&employee_name={{ employee_name or '' }}" class="active">Dashboard</a>
+        <a href="/employee/manufacturing?employee_id={{ employee_id or '' }}">Manufacturing</a>
+        <a href="/employee/checkin?employee_id={{ employee_id or '' }}">Attendance</a>
+      </div>
+      <div class="nav-right">
+        <div class="badge">Kiosk ID: {{ kiosk_id or 'KIOSK-001' }}</div>
+        <form method="post" action="/logout">
+          <button type="submit" class="logout-btn">Log Out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title">Welcome, {{ employee_name or employee_id or "Employee" }}</div>
+      <div class="subtitle">Choose an operation for this session.</div>
+      <div class="result">{{ result or "Choose an action below." }}</div>
+
+      <div class="grid" style="margin-top: 18px;">
+        <div class="action-card">
+          <h2>Manufacturing</h2>
+          <p>Start, view, and complete work orders and job cards for the active operator.</p>
+          <form method="get" action="/employee/manufacturing">
+            <input type="hidden" name="employee_id" value="{{ employee_id or '' }}" />
+            <button type="submit">Open Manufacturing</button>
+          </form>
+        </div>
+
+        <div class="action-card">
+          <h2>Attendance</h2>
+          <p>Check in, take breaks, and keep the kiosk attendance queue synced when ERPNext is offline.</p>
+          <form method="get" action="/employee/checkin">
+            <input type="hidden" name="employee_id" value="{{ employee_id or '' }}" />
+            <button type="submit" class="secondary">Open Check In/Out</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

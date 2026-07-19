@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Employee Login</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --accent: #2563eb;
+      --accent-strong: #1d4ed8;
+      --text: #152033;
+      --muted: #60708a;
+      --line: #dbe4f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(180deg, #f7fafd 0%, #eef3f9 100%);
+      color: var(--text);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+      text-rendering: optimizeLegibility;
+    }
+
+    .shell { width: min(100%, 500px); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(20, 32, 51, 0.07);
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    h1 { margin: 0 0 14px; font-size: 1.8rem; }
+    p { color: var(--muted); margin: 0 0 18px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: #243247;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 14px;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      autocomplete: new-password;
+      autocapitalize: off;
+      spellcheck: false;
+      pointer-events: auto;
+      -webkit-touch-callout: none;
+    }
+
+    input:focus { border-color: rgba(37, 99, 235, 0.9); box-shadow: 0 0 0 4px rgba(37,99,235,0.14); }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #ffffff;
+    }
+
+    .card,
+    .shell {
+      -moz-user-select: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .footer-badge {
+      margin-top: 18px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #eff5ff;
+      border: 1px solid #d2e2ff;
+      color: var(--accent-strong);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .result {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-left: 4px solid var(--accent);
+      background: #eff5ff;
+      border-radius: 12px;
+      color: #1b3d7a;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="card">
+      <div class="eyebrow">Operator Kiosk</div>
+      <h1>Employee Login</h1>
+      <p>Use the employee ID to access the manufacturing and attendance workflow on this kiosk.</p>
+
+      <form method="post" action="/login" autocomplete="off">
+        <label for="employee_id">Employee ID</label>
+        <input type="text" id="employee_id" name="employee_id" placeholder="HR-EMP-00001" value="{{ employee_id or '' }}" autocomplete="off" inputmode="text" aria-label="Employee ID" translate="no" />
+        <button type="submit">Enter</button>
+      </form>
+
+      {% if result %}
+        <div class="result">{{ result }}</div>
+      {% endif %}
+
+      <div class="footer-badge">Kiosk ID: {{ kiosk_id or 'KIOSK-001' }}</div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('dblclick', function (event) {
+      event.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('selectstart', function (event) {
+      if (event.target && event.target.tagName !== 'INPUT') {
+        event.preventDefault();
+      }
+    }, { passive: false });
+
+    const employeeInput = document.getElementById('employee_id');
+    if (employeeInput) {
+      const resetInputSelection = function () {
+        try {
+          const caretPosition = employeeInput.value.length;
+          employeeInput.setSelectionRange(caretPosition, caretPosition);
+        } catch (error) {
+          // Firefox may ignore selection range on some input modes.
+        }
+        if (window.getSelection) {
+          window.getSelection().removeAllRanges();
+        }
+      };
+
+      const blockKioskSelection = function (event) {
+        const key = (event.key || '').toLowerCase();
+        const isModifierShortcut = (event.ctrlKey || event.metaKey) && ['a', 'c', 'x', 'v'].includes(key);
+
+        if (isModifierShortcut || event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          resetInputSelection();
+          employeeInput.focus();
+          return false;
+        }
+
+        if (event.shiftKey && (key === 'arrowleft' || key === 'arrowright' || key === 'arrowup' || key === 'arrowdown')) {
+          event.preventDefault();
+          resetInputSelection();
+          employeeInput.focus();
+          return false;
+        }
+      };
+
+      document.addEventListener('keydown', blockKioskSelection, { passive: false });
+      document.addEventListener('selectionchange', function () {
+        if (window.getSelection) {
+          const selection = window.getSelection();
+          if (selection && selection.rangeCount > 0) {
+            selection.removeAllRanges();
+          }
+        }
+      });
+
+      employeeInput.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+        employeeInput.focus();
+      }, { passive: false });
+
+      employeeInput.addEventListener('touchstart', function (event) {
+        event.preventDefault();
+        employeeInput.focus();
+      }, { passive: false });
+
+      employeeInput.addEventListener('dblclick', function (event) {
+        event.preventDefault();
+      }, { passive: false });
+
+      employeeInput.addEventListener('select', function (event) {
+        event.preventDefault();
+      }, { passive: false });
+
+      employeeInput.addEventListener('keydown', blockKioskSelection, { passive: false });
+
+      employeeInput.addEventListener('focus', function () {
+        resetInputSelection();
+      });
+    }
+  </script>
+</body>
+</html>
